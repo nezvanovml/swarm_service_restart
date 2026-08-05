@@ -1,0 +1,15 @@
+phantom:
+  address: docker-swarm-leader.local # Заменить на реальный адрес
+  load_profile:
+    load_type: rps
+    schedule: const(150,600s) # 150 RPS в течение 600 секунд
+  header_http: "1.1"
+  headers:
+    - "[Host: docker-swarm-leader.local]"
+    - "[Connection: close]"
+  uris:
+    - "/"
+console:
+  enabled: true
+telegraf:
+  enabled: false

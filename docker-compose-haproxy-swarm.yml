@@ -1,0 +1,37 @@
+networks:
+  mynetwork:
+    external: true
+
+services:
+  haproxy:
+    image: haproxy:3.0
+    ports:
+      - 80:80
+      - 8404:8404
+    networks:
+      - mynetwork
+    volumes:
+      - ./haproxy:/usr/local/etc/haproxy:ro
+    deploy:
+      mode: global
+      placement:
+        constraints:
+          - "node.labels.name==alpha"
+  goapp:
+    image: goapp:latest
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/health_docker | grep OK"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+      start_interval: 5s
+    networks:
+      - mynetwork
+    deploy:
+      mode: replicated
+      replicas: 5
+      endpoint_mode: dnsrr
+      placement:
+        constraints:
+          - "node.labels.name==alpha"
